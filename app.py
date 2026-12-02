@@ -203,7 +203,7 @@ c3.metric("Переглядів у запиті", len(dfv))
 if st.session_state.ostanniy:
     st.info(f"Останній доданий тег: {st.session_state.ostanniy}")
 
-tab_4, tab_grafiky, tab_tegy = st.tabs(["Запит №4", "Графіки", "Теги"])
+tab_4, tab_grafiky, tab_tegy, tab_ai = st.tabs(["Запит №4", "Графіки", "Теги", "Аналіз відгуку"])
 
 with tab_4:
     st.caption(f"Лише фільми з тегами; кінотеатри, де в середньому > {POROG} глядачів на перегляд.")
