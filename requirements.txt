@@ -1,3 +1,9 @@
-streamlit>=1.56
-pandas>=3.0,<4
-matplotlib
+import sqlite3
+from enum import Enum
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import streamlit as st
+from google import genai
+from pydantic import BaseModel, Field
