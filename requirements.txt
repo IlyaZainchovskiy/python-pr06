@@ -1,4 +1,4 @@
 streamlit>=1.56
 pandas>=3.0,<4
 matplotlib
-google-genai
+google-genai==2.12.1
