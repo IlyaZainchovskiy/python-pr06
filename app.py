@@ -266,3 +266,34 @@ with tab_tegy:
 
     st.subheader("Усі теги")
     st.dataframe(tegy(), width="stretch", hide_index=True)
+    
+with tab_ai:
+    st.subheader("Аналіз відгуку (Gemini)")
+    st.caption("Текст відгуку — недовірені дані: висновок показано разом із цитатою, на якій він ґрунтується.")
+
+    with st.form("vidhuk"):
+        tekst_vidhuku = st.text_area("Ваш відгук про фільм", height=150)
+        rozibraty = st.form_submit_button("Розібрати")
+
+    if rozibraty:
+        if not tekst_vidhuku.strip():
+            st.warning("Введіть текст відгуку.")
+        else:
+            with st.spinner("Gemini аналізує відгук…"):
+                rez = analiz_mij(tekst_vidhuku)
+
+            if rez is None:
+                st.warning("AI-аналіз зараз недоступний (ключ, квота або сервіс). "
+                           "Решта застосунку працює як звичайно.")
+            else:
+                k1, k2 = st.columns(2)
+                k1.metric("Тональність", rez.tonalnist.value)
+                k2.metric("Настрій", rez.nastrij.value)
+
+                st.markdown("**Підстава — цитата з відгуку:**")
+                st.text(rez.pidstava)
+                if rez.pidstava.lower() not in tekst_vidhuku.lower():
+                    st.warning("Цієї цитати дослівно немає у відгуку — модель переказала текст.")
+
+                st.markdown("**Ключові слова:** " + ", ".join(rez.klyuchovi_slova))
+                st.markdown("**Згаданий жанр:** " + (rez.zgadanyj_zhanr or "не названо"))
