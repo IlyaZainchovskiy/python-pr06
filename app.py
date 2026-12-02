@@ -49,10 +49,12 @@ SYSTEM = """Ти аналітик відгуків про фільми. Прац
 Жодних пояснень поза полями схеми."""
 
 
-@st.cache_resource                       
+@st.cache_resource                      
 def klijent() -> genai.Client:
-    return genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-
+    return genai.Client(
+        api_key=st.secrets["GEMINI_API_KEY"],
+        http_options={"api_version": "v1beta"},     
+    )
 
 def analiz_mij(text: str) -> MijAnaliz | None:
     """Розбір відгуку за схемою; None — якщо Gemini недоступний або відповідь не пройшла схему."""
