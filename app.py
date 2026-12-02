@@ -1,11 +1,14 @@
 """PY-D6S · Панель над kino.db: кінотеатри, глядачі й теги фільмів."""
 
 import sqlite3
+from enum import Enum
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
+from google import genai
+from pydantic import BaseModel, Field
 
 DB = Path(__file__).parent / "kino.db"
 VARIANT = "PY-D6S"
