@@ -13,7 +13,62 @@ ZRIZ = (1960, 1989)            # slice з картки
 POROG = 120                    # HAVING: середнє глядачів на перегляд > 120
 VYDY = ["жанр", "тема", "настрій"]
 
+MODEL = "gemini-flash-lite-latest"
 
+
+# ---------- AI: схема відповіді й виклик Gemini 
+
+class Tonalnist(str, Enum):
+    POZYTYVNYI = "позитивний"
+    NEITRALNYI = "нейтральний"
+    NEHATYVNYI = "негативний"
+
+
+class Nastrij(str, Enum):
+    ZAHOPLENNYA = "захоплення"
+    SPOKIJ = "спокій"
+    ROZCHARUVANNYA = "розчарування"
+    ROZDRATUVANNYA = "роздратування"
+
+
+class MijAnaliz(BaseModel):
+    pidstava: str = Field(description="дослівна цитата з відгуку, на якій ґрунтується висновок")
+    tonalnist: Tonalnist
+    nastrij: Nastrij = Field(description="переважний настрій відгуку")
+    klyuchovi_slova: list[str] = Field(min_length=2, max_length=5,
+                                       description="слова або словосполучення з відгуку")
+    zgadanyj_zhanr: str | None = Field(default=None,
+                                       description="жанр, названий у відгуці; null, якщо жанру не названо")
+
+
+SYSTEM = """Ти аналітик відгуків про фільми. Працюєш українською.
+Спирайся тільки на текст відгуку. Якщо оцінки в тексті немає — поверни null.
+Жодних пояснень поза полями схеми."""
+
+
+@st.cache_resource                       
+def klijent() -> genai.Client:
+    return genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+
+
+def analiz_mij(text: str) -> MijAnaliz | None:
+    """Розбір відгуку за схемою; None — якщо Gemini недоступний або відповідь не пройшла схему."""
+    try:
+        resp = klijent().models.generate_content(
+            model=MODEL,
+            contents=f"Відгук про фільм:\n{text}",
+            config={
+                "system_instruction": SYSTEM,
+                "response_mime_type": "application/json",
+                "response_schema": MijAnaliz,
+                "temperature": 0.0,
+                "max_output_tokens": 400,
+            },
+        )
+        return resp.parsed
+    except Exception as exc:
+        print("Gemini: виклик не вдався:", type(exc).__name__, exc, flush=True)   # у лог, не користувачу
+        return None
 
 @st.cache_resource
 def zyednannya() -> sqlite3.Connection:
